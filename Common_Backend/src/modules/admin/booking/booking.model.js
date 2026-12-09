@@ -109,6 +109,21 @@ const assignTransporterModel = async (data) => {
             [data.booking_id]
         );
 
+        const [customerRows] = await conn.query(
+            `SELECT b.customer_id, b.booking_number FROM bookings b WHERE b.booking_id = ? LIMIT 1`,
+            [data.booking_id]
+        );
+        if (customerRows.length) {
+            const { customer_id, booking_number } = customerRows[0];
+            await conn.query(
+                `INSERT INTO customer_notifications
+                 (notification_id, customer_id, booking_id, title, message)
+                 VALUES (?, ?, ?, 'Transporter assigned', ?)`,
+                [require("../../../utility/uuid")(), customer_id, data.booking_id,
+                 `A transporter has been assigned to booking ${booking_number}.`]
+            );
+        }
+
         await conn.commit();
 
         return {
