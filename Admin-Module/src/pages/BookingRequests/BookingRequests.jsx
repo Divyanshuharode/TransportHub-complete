@@ -68,7 +68,7 @@ function BookingRequests() {
         setModalOpen(true);
     };
 
-    const handleAssignTransporter = async () => {
+    const handleAssignTransporter = async (totalAmount) => {
         if (!selectedTransporter) {
             return Swal.fire({
                 icon: "warning",
@@ -82,7 +82,8 @@ function BookingRequests() {
 
             const response = await assignTransporterApi({
                 booking_id: selectedBooking.booking_id,
-                transporter_id: selectedTransporter
+                transporter_id: selectedTransporter,
+                total_amount: totalAmount
             });
 
             await Swal.fire({
