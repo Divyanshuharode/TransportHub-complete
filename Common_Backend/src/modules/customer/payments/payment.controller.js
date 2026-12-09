@@ -6,6 +6,7 @@ const createBookingPayment = async (req,res,next) => {
   if(!keyId||!keySecret) return res.status(503).json({success:false,message:"Payment gateway is not configured"});
   const booking=await getPayableBookingModel(req.customerId,req.params.booking_id);
   if(!booking) return res.status(404).json({success:false,message:"Booking not found"});
+  if(booking.payment_status==="PAID") return res.status(409).json({success:false,message:"This booking is already paid"});
   const amount=Math.round(Number(booking.total_amount)*100);
   if(!Number.isFinite(amount)||amount<=0) return res.status(400).json({success:false,message:"Booking amount is not available yet"});
   if(["CANCELLED","DELIVERED"].includes(booking.status)) return res.status(400).json({success:false,message:"This booking cannot be paid"});
