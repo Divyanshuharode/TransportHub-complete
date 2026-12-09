@@ -66,6 +66,7 @@ const customerProfileRoutes = require("./modules/customer/profile/profile.routes
 const customerContactRoutes = require("./modules/customer/contact/contact.routes");
 const customerProfileRoute = require("./modules/customer/customerProfile/customerProfile.route");
 const customerNotificationRoutes = require("./modules/customer/notifications/notification.routes");
+const customerPaymentRoutes = require("./modules/customer/payments/payment.routes");
 
 app.use("/", customerAuthRoutes);
 app.use("/", customerBookingRoutes);
@@ -73,6 +74,7 @@ app.use("/", customerProfileRoutes);
 app.use("/", customerContactRoutes);
 app.use("/", customerProfileRoute);
 app.use("/", customerNotificationRoutes);
+app.use("/", customerPaymentRoutes);
 
 
 app.use(errorMiddleware);
