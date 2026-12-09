@@ -60,7 +60,8 @@ const assignTransporter = async (req, res, next) => {
         const messages = [
             "Booking not available for assignment",
             "Booking already assigned to a transporter",
-            "Active transporter not found"
+            "Active transporter not found",
+            "Transporter is not active or profile is not approved"
         ];
 
         if (messages.includes(error.message)) {
