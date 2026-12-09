@@ -1,0 +1,33 @@
+name: Replace project from TransportHub source
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/replace-from-transporthub.yml
+
+permissions:
+  contents: write
+
+jobs:
+  replace:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout target repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Copy source repository contents
+        run: |
+          git clone --depth 1 https://github.com/Divyanshuharode/TransportHub.git /tmp/transporthub-source
+          rsync -a --delete --exclude='.git' /tmp/transporthub-source/ ./
+      - name: Commit and push replacement
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Replace project with TransportHub source"
+            git push origin HEAD:main
+          fi
