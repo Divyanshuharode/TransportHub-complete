@@ -25,6 +25,12 @@ const verifyBookingPayment = async (req,res,next) => {
   const expected=crypto.createHmac("sha256",secret).update(razorpay_order_id+"|"+razorpay_payment_id).digest("hex");
   const a=Buffer.from(expected),b=Buffer.from(razorpay_signature);
   if(a.length!==b.length||!crypto.timingSafeEqual(a,b)) return res.status(400).json({success:false,message:"Payment signature verification failed"});
+  const gatewayResponse=await fetch(`https://api.razorpay.com/v1/payments/${encodeURIComponent(razorpay_payment_id)}`,{
+   headers:{Authorization:"Basic "+Buffer.from(process.env.RAZORPAY_KEY_ID+":"+secret).toString("base64")}
+  });
+  const gatewayPayment=await gatewayResponse.json();
+  if(!gatewayResponse.ok||gatewayPayment.order_id!==razorpay_order_id||gatewayPayment.status!=="captured")
+   return res.status(400).json({success:false,message:"Payment is not captured or does not match this order"});
   await completePaymentModel(req.customerId,req.params.booking_id,razorpay_order_id,razorpay_payment_id,razorpay_signature);
   return res.status(200).json({success:true,message:"Payment verified successfully"});
  }catch(e){if(e.message==="Payment order not found or already processed")return res.status(409).json({success:false,message:e.message});next(e);}
