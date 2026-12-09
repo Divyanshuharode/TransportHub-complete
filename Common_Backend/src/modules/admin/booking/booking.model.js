@@ -104,9 +104,9 @@ const assignTransporterModel = async (data) => {
 
         await conn.query(
             `UPDATE bookings
-            SET status = 'ASSIGNED'
+            SET status = 'ASSIGNED', total_amount = ?
             WHERE booking_id = ?`,
-            [data.booking_id]
+            [data.total_amount, data.booking_id]
         );
 
         const [customerRows] = await conn.query(
