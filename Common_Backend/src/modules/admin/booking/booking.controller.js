@@ -44,7 +44,8 @@ const assignTransporter = async (req, res, next) => {
         const data = {
             assignment_id: generateUUID(),
             booking_id: req.body.booking_id,
-            transporter_id: req.body.transporter_id
+            transporter_id: req.body.transporter_id,
+            total_amount: Number(req.body.total_amount)
         };
 
         const result = await assignTransporterModel(data);
