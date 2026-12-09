@@ -56,7 +56,9 @@ app.use("/", transporterBookingRoutes);
 app.use("/", transProfileRoutes)
 app.use("/", availableResourcesRoutes);
 const trackingRoutes = require("./modules/transporter/tracking/tracking.routes");
+const transporterEarningsRoutes = require("./modules/transporter/earnings/earnings.routes");
 app.use("/", trackingRoutes);
+app.use("/", transporterEarningsRoutes);
 
 
 // customers all Api --
