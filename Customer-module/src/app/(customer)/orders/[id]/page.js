@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Script from "next/script";
 import { useParams, useRouter } from "next/navigation";
 import { customerApi } from "@/lib/api";
 
@@ -20,6 +21,7 @@ export default function OrderDetails() {
     const [data, setData] = useState(null);
     const [error, setError] = useState("");
     const [busy, setBusy] = useState(false);
+    const [payBusy, setPayBusy] = useState(false);
 
     const load = () =>
         customerApi.order(id)
@@ -27,6 +29,38 @@ export default function OrderDetails() {
             .catch(e => setError(e.message));
 
     useEffect(() => { if (id) load(); }, [id]);
+
+    const payNow = async () => {
+        setPayBusy(true);
+        setError("");
+        try {
+            if (!window.Razorpay) throw new Error("Payment checkout is still loading. Please try again.");
+            const order = await customerApi.createPaymentOrder(id);
+            const options = {
+                key: order.data.key_id,
+                amount: order.data.amount,
+                currency: order.data.currency,
+                name: "TransportHub",
+                description: `Booking ${data.booking_number}`,
+                order_id: order.data.order_id,
+                handler: async response => {
+                    try {
+                        await customerApi.verifyPayment(id, response);
+                        await load();
+                    } catch (e) { setError(e.message); }
+                    finally { setPayBusy(false); }
+                },
+                modal: { ondismiss: () => setPayBusy(false) },
+                theme: { color: "#087e78" }
+            };
+            const checkout = new window.Razorpay(options);
+            checkout.on("payment.failed", response => {
+                setError(response.error?.description || "Payment failed");
+                setPayBusy(false);
+            });
+            checkout.open();
+        } catch (e) { setError(e.message); setPayBusy(false); }
+    };
 
     const cancel = async () => {
         if (!confirm("Cancel this booking?")) return;
@@ -47,6 +81,7 @@ export default function OrderDetails() {
 
     return (
         <>
+            <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="afterInteractive" />
             <style>{`
                 .order-layout {
                     display: grid;
@@ -335,6 +370,12 @@ export default function OrderDetails() {
                             <Link className="btn" href={`/track/${id}`} style={{ justifyContent: "center" }}>
                                 📍 Track Booking
                             </Link>
+
+                            {Number(data.total_amount) > 0 && data.payment_status !== "PAID" && !["CANCELLED", "DELIVERED"].includes(data.status) && (
+                                <button className="btn" disabled={payBusy} onClick={payNow} style={{ justifyContent: "center" }}>
+                                    {payBusy ? "Opening secure checkout..." : `Pay ₹${data.total_amount}`}
+                                </button>
+                            )}
 
                             {["PENDING", "ASSIGNED"].includes(data.status) && (
                                 <button
