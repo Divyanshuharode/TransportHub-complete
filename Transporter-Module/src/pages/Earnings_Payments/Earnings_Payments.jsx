@@ -1,9 +1,15 @@
-import React from 'react'
+import { useEffect, useState } from "react";
+import api from "../../services/api";
+import { Wallet, RefreshCw, IndianRupee } from "lucide-react";
 
-function Earnings_Payments() {
-    return (
-        <div>Earnings_Payments</div>
-    )
+export default function Earnings_Payments() {
+ const [data,setData]=useState({summary:{gross_earnings:0,paid_bookings:0},payments:[]});
+ const [loading,setLoading]=useState(true),[error,setError]=useState("");
+ const load=async()=>{setLoading(true);try{const r=await api.get("/api/transporter/earnings");setData(r.data?.data||{summary:{gross_earnings:0,paid_bookings:0},payments:[]});setError("");}catch(e){setError(e.response?.data?.message||"Unable to load earnings");}finally{setLoading(false);}};
+ useEffect(()=>{load();},[]);
+ return <div className="min-h-full space-y-6 p-6 text-slate-100"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-bold tracking-[.2em] text-teal-400">FINANCE</p><h1 className="mt-2 text-2xl font-bold">Earnings & payments</h1><p className="mt-1 text-sm text-slate-400">Customer payments received for your assigned bookings.</p></div><button onClick={load} className="flex items-center gap-2 rounded-lg border border-white/10 px-4 py-2 text-sm text-slate-300"><RefreshCw size={15}/>Refresh</button></div>
+ {error&&<div className="rounded-lg bg-rose-500/10 p-3 text-sm text-rose-300">{error}</div>}
+ <div className="grid gap-4 sm:grid-cols-2"><div className="rounded-2xl border border-white/10 bg-[#0a0f1c] p-5"><div className="flex items-center gap-2 text-sm text-slate-400"><Wallet size={17}/>Gross customer payments</div><div className="mt-3 text-3xl font-bold">₹{Number(data.summary?.gross_earnings||0).toLocaleString("en-IN")}</div><p className="mt-2 text-xs text-slate-500">Paid bookings linked to your transporter account</p></div><div className="rounded-2xl border border-white/10 bg-[#0a0f1c] p-5"><div className="flex items-center gap-2 text-sm text-slate-400"><IndianRupee size={17}/>Paid bookings</div><div className="mt-3 text-3xl font-bold">{data.summary?.paid_bookings||0}</div><p className="mt-2 text-xs text-slate-500">Successful customer payments</p></div></div>
+ <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0a0f1c]"><div className="border-b border-white/10 px-5 py-4 font-semibold">Payment history</div>{loading?<p className="p-6 text-sm text-slate-400">Loading payments…</p>:!data.payments?.length?<p className="p-8 text-center text-sm text-slate-400">No successful payments recorded yet.</p>:<div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead className="bg-white/5 text-xs uppercase text-slate-400"><tr><th className="px-5 py-3">Booking</th><th className="px-5 py-3">Route</th><th className="px-5 py-3">Amount</th><th className="px-5 py-3">Paid on</th></tr></thead><tbody>{data.payments.map((p,i)=><tr key={p.booking_number+i} className="border-t border-white/5"><td className="px-5 py-4 font-medium">{p.booking_number}</td><td className="px-5 py-4 text-slate-400">{p.pickup_location} → {p.drop_location}</td><td className="px-5 py-4 font-semibold text-emerald-300">₹{Number(p.amount).toLocaleString("en-IN")}</td><td className="px-5 py-4 text-slate-400">{p.paid_at?new Date(p.paid_at).toLocaleString("en-IN"):"—"}</td></tr>)}</tbody></table></div>}</div>
+ <p className="text-xs text-slate-500">Figures show gross customer payments, not transporter payout after platform fees or settlements.</p></div>;
 }
-
-export default Earnings_Payments
