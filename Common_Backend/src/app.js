@@ -55,6 +55,8 @@ app.use("/", driverRoute);
 app.use("/", transporterBookingRoutes);
 app.use("/", transProfileRoutes)
 app.use("/", availableResourcesRoutes);
+const trackingRoutes = require("./modules/transporter/tracking/tracking.routes");
+app.use("/", trackingRoutes);
 
 
 // customers all Api --
@@ -63,12 +65,14 @@ const customerBookingRoutes = require("./modules/customer/bookings/booking.route
 const customerProfileRoutes = require("./modules/customer/profile/profile.routes");
 const customerContactRoutes = require("./modules/customer/contact/contact.routes");
 const customerProfileRoute = require("./modules/customer/customerProfile/customerProfile.route");
+const customerNotificationRoutes = require("./modules/customer/notifications/notification.routes");
 
 app.use("/", customerAuthRoutes);
 app.use("/", customerBookingRoutes);
 app.use("/", customerProfileRoutes);
 app.use("/", customerContactRoutes);
 app.use("/", customerProfileRoute);
+app.use("/", customerNotificationRoutes);
 
 
 app.use(errorMiddleware);
