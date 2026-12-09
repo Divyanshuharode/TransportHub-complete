@@ -2,7 +2,7 @@ const connection = require("../../../config/db.config");
 const generateUUID = require("../../../utility/uuid");
 const getPayableBookingModel = async (customerId, bookingId) => {
  const [rows] = await connection.promise().query(
-  "SELECT booking_id, booking_number, total_amount, status FROM bookings WHERE booking_id = ? AND customer_id = ? LIMIT 1",
+  "SELECT booking_id, booking_number, total_amount, status, payment_status FROM bookings WHERE booking_id = ? AND customer_id = ? LIMIT 1",
   [bookingId, customerId]);
  return rows[0] || null;
 };
