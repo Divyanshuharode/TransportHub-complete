@@ -1,4 +1,5 @@
 
+import { useState } from "react";
 import { X, Truck, MapPin } from "lucide-react";
 
 function AssignTransporterModal({
@@ -10,6 +11,7 @@ function AssignTransporterModal({
     onAssign,
     loading
 }) {
+    const [amount, setAmount] = useState(booking?.total_amount || "");
     if (!booking) return null;
 
     return (
@@ -40,7 +42,7 @@ function AssignTransporterModal({
                     </button>
                 </div>
 
-                <div className="space-y-5 p-5">
+                <div className="space-y-5 p-5">\n                    <div><label className="mb-2 block text-xs font-semibold text-slate-400">Final customer price (₹)</label><input type="number" min="1" step="0.01" required value={amount} onChange={e => setAmount(e.target.value)} disabled={loading} placeholder="Enter final booking amount" className="w-full rounded-xl border border-white/10 bg-[#111c30] px-4 py-3 text-sm text-white outline-none focus:border-teal-500" /></div>
                     <div className="rounded-xl border border-white/5 bg-white/[0.03] p-4">
                         <div className="mb-3 flex items-center gap-2 text-xs font-semibold text-slate-300">
                             <MapPin size={14} className="text-teal-400" />
@@ -108,8 +110,8 @@ function AssignTransporterModal({
                     </button>
 
                     <button
-                        onClick={onAssign}
-                        disabled={loading || !selectedTransporter}
+                        onClick={() => onAssign(Number(amount))}
+                        disabled={loading || !selectedTransporter || !Number.isFinite(Number(amount)) || Number(amount) <= 0}
                         className="flex items-center gap-2 rounded-lg bg-teal-500 px-5 py-2 text-sm font-semibold text-white transition hover:bg-teal-400 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         <Truck size={15} />
