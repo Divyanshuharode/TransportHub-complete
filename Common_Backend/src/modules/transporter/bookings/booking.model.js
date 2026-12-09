@@ -57,10 +57,25 @@ const updateBookingRequestModel = async (data) => {
 
         if (data.status === "ACCEPTED") {
             await conn.query(
-                `UPDATE bookings
-                SET status = 'ACCEPTED'
-                WHERE booking_id = ?`,
+                `UPDATE bookings SET status = 'ACCEPTED' WHERE booking_id = ?`,
                 [booking[0].booking_id]
+            );
+        }
+
+        const [customerRows] = await conn.query(
+            `SELECT b.customer_id, b.booking_number FROM bookings b WHERE b.booking_id = ? LIMIT 1`,
+            [booking[0].booking_id]
+        );
+        if (customerRows.length) {
+            await conn.query(
+                `INSERT INTO customer_notifications
+                 (notification_id, customer_id, booking_id, title, message)
+                 VALUES (?, ?, ?, ?, ?)`,
+                [require("../../../utility/uuid")(), customerRows[0].customer_id, booking[0].booking_id,
+                 data.status === "ACCEPTED" ? "Booking accepted" : "Transporter declined request",
+                 data.status === "ACCEPTED"
+                    ? `Your booking ${customerRows[0].booking_number} has been accepted by the transporter.`
+                    : `The assigned transporter declined booking ${customerRows[0].booking_number}. Our team will reassign it.`]
             );
         }
 
