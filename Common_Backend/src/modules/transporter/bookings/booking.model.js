@@ -264,6 +264,21 @@ const updateBookingStatusModel = async (data) => {
             [newStatus, data.booking_id]
         );
 
+        const [customerRows] = await conn.query(
+            `SELECT customer_id, booking_number FROM bookings WHERE booking_id = ? LIMIT 1`,
+            [data.booking_id]
+        );
+        if (customerRows.length) {
+            const title = newStatus === "IN_TRANSIT" ? "Shipment is in transit" : newStatus === "DELIVERED" ? "Shipment delivered" : "Booking cancelled";
+            const message = `Booking ${customerRows[0].booking_number} status updated to ${newStatus.replace("_", " ").toLowerCase()}.`;
+            await conn.query(
+                `INSERT INTO customer_notifications
+                 (notification_id, customer_id, booking_id, title, message)
+                 VALUES (?, ?, ?, ?, ?)`,
+                [require("../../../utility/uuid")(), customerRows[0].customer_id, data.booking_id, title, message]
+            );
+        }
+
         if (["DELIVERED", "CANCELLED"].includes(newStatus)) {
 
             if (booking[0].vehicle_id) {
