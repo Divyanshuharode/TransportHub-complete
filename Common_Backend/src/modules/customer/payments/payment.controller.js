@@ -31,6 +31,9 @@ const verifyBookingPayment = async (req,res,next) => {
   const gatewayPayment=await gatewayResponse.json();
   if(!gatewayResponse.ok||gatewayPayment.order_id!==razorpay_order_id||gatewayPayment.status!=="captured")
    return res.status(400).json({success:false,message:"Payment is not captured or does not match this order"});
+  const booking=await getPayableBookingModel(req.customerId,req.params.booking_id);
+  if(!booking||Number(gatewayPayment.amount)!==Math.round(Number(booking.total_amount)*100))
+   return res.status(400).json({success:false,message:"Paid amount does not match this booking"});
   await completePaymentModel(req.customerId,req.params.booking_id,razorpay_order_id,razorpay_payment_id,razorpay_signature);
   return res.status(200).json({success:true,message:"Payment verified successfully"});
  }catch(e){if(e.message==="Payment order not found or already processed")return res.status(409).json({success:false,message:e.message});next(e);}
