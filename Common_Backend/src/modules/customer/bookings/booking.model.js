@@ -69,7 +69,7 @@ const getCustomerBookingModel = async (id, bid) => {
         `SELECT b.booking_id, b.booking_number, b.pickup_location,
         b.drop_location, d.goods_type, d.quantity, d.truck_type,
         d.pickup_date, d.customer_note, d.cancellation_reason,
-        b.total_amount, b.status, b.created_at, b.updated_at
+        b.total_amount, b.status, b.payment_status, b.created_at, b.updated_at
         FROM bookings b
         LEFT JOIN customer_booking_details d ON d.booking_id = b.booking_id
         WHERE b.customer_id = ? AND b.booking_id = ? LIMIT 1`,
