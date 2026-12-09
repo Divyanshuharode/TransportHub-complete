@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function PublicHeader(){return <header className="topbar"><div className="container" style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><Link className="brand" href="/">Transport<span>Hub</span></Link><nav className="public-nav"><Link href="/about">About</Link><Link href="/services">Services</Link><Link href="/contact">Contact</Link><Link className="btn ghost" href="/login">Login</Link><Link className="btn" href="/register">Get Started</Link></nav></div></header>}

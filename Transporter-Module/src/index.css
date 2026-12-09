@@ -8,3 +8,50 @@ body {
   margin: 0;
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* 🔥 Fix for react-data-table-component White Hover */
+.rdt_TableRow {
+    background-color: transparent !important;
+    color: #cbd5e1 !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+}
+
+.rdt_TableRow:hover {
+    background-color: rgba(255, 255, 255, 0.04) !important; /* Halka dark hover */
+    outline-color: transparent !important;
+}
+
+/* Fix for Pagination (White Select Dropdown) */
+.rdt_Pagination {
+    background-color: transparent !important;
+    color: #94a3b8 !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.05) !important;
+}
+
+.rdt_Pagination select {
+    background-color: #0a0f1c !important;
+    color: #fff !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 6px !important;
+    padding: 4px 8px !important;
+    outline: none !important;
+}
+
+/* Fix Pagination Buttons */
+.rdt_Pagination button {
+    fill: #94a3b8 !important;
+}
+
+.rdt_Pagination button:not(:disabled):hover {
+    background-color: rgba(20, 184, 166, 0.1) !important;
+    fill: #14b8a6 !important;
+}
+
+.hide-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}

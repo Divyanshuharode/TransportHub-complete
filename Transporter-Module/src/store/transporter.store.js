@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
+import { persist, createJSONStorage } from 'zustand/middleware'
 
 const transporterStore = create(persist((set) => ({
     transporter: null,
@@ -19,7 +19,8 @@ const transporterStore = create(persist((set) => ({
         transporterStore.persist.clearStorage();
     }
 }), {
-    name: "transporter data"
+    name: "transporter data",
+    storage: createJSONStorage(() => sessionStorage)
 }))
 
 export default transporterStore;

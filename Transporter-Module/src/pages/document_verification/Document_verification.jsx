@@ -1,144 +1,283 @@
-import { FileText, CheckCircle, Clock, XCircle, Upload, Eye } from "lucide-react";
+import { useState } from "react";
+import DataTable from "react-data-table-component";
+import { FileText, CheckCircle, Clock, XCircle, Upload, Eye, ShieldCheck, RefreshCw } from "lucide-react";
+
+// 🔥 Dark Theme Table Styles
+const tableStyles = {
+    table: { style: { backgroundColor: "transparent" } },
+    headRow: {
+        style: {
+            backgroundColor: "#050810",
+            borderBottom: "1px solid rgba(255, 255, 255, 0.05)",
+            minHeight: "48px"
+        }
+    },
+    headCells: {
+        style: {
+            color: "#94a3b8",
+            fontSize: "11px",
+            fontWeight: 700,
+            textTransform: "uppercase",
+            letterSpacing: "0.1em"
+        }
+    },
+    rows: {
+        style: {
+            backgroundColor: "transparent",
+            color: "#cbd5e1",
+            fontSize: "13px",
+            minHeight: "62px",
+            borderBottom: "1px solid rgba(255, 255, 255, 0.05)",
+            "&:hover": {
+                backgroundColor: "rgba(255, 255, 255, 0.02)",
+                cursor: "pointer"
+            }
+        },
+        highlightOnHoverStyle: {
+            backgroundColor: "rgba(255, 255, 255, 0.02)",
+            transition: "background-color 0.2s ease",
+            borderBottomColor: "rgba(255, 255, 255, 0.05)"
+        }
+    },
+    pagination: {
+        style: {
+            backgroundColor: "transparent",
+            color: "#94a3b8",
+            borderTop: "1px solid rgba(255, 255, 255, 0.05)",
+            minHeight: "56px"
+        },
+        pageButtonsStyle: {
+            color: "#94a3b8",
+            fill: "#94a3b8",
+            "&:hover:not(:disabled)": { backgroundColor: "rgba(20, 184, 166, 0.1)", color: "#14b8a6" },
+            "&:focus": { outline: "none" },
+        },
+    },
+    noData: { style: { backgroundColor: "transparent" } },
+};
+
+// Status badge helper
+const getStatusBadge = (status) => {
+    switch (status) {
+        case "Verified":
+            return "border-emerald-500/30 bg-emerald-500/10 text-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.15)]";
+        case "Pending":
+            return "border-amber-500/30 bg-amber-500/10 text-amber-400 shadow-[0_0_10px_rgba(245,158,11,0.15)]";
+        case "Rejected":
+            return "border-rose-500/30 bg-rose-500/10 text-rose-400 shadow-[0_0_10px_rgba(239,68,68,0.15)]";
+        default:
+            return "border-slate-500/30 bg-slate-500/10 text-slate-400";
+    }
+};
 
 const Document_verification = () => {
-    const documents = [
+    // 🔥 Temporary Dummy Data (API aane par hata denge)
+    const [documents, setDocuments] = useState([
         { id: 1, name: "Driving License", number: "DL-MP-2024-12345", date: "20 Oct 2026", status: "Verified" },
         { id: 2, name: "Vehicle Registration (RC)", number: "MP09AB1234", date: "21 Oct 2026", status: "Pending" },
         { id: 3, name: "Insurance Certificate", number: "INS-2026-5678", date: "22 Oct 2026", status: "Verified" },
         { id: 4, name: "Fitness Certificate", number: "FC-MP-9012", date: "22 Oct 2026", status: "Rejected" },
+    ]);
+
+    const columns = [
+        {
+            name: "Document",
+            selector: row => row.name,
+            sortable: true,
+            cell: row => (
+                <div className="flex items-center gap-3">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-500/10 text-teal-400 border border-teal-500/20">
+                        <FileText size={16} />
+                    </div>
+                    <span className="font-semibold text-white">{row.name}</span>
+                </div>
+            )
+        },
+        {
+            name: "Document Number",
+            selector: row => row.number,
+            sortable: true,
+            cell: row => (
+                <span className="font-mono text-[11px] font-medium tracking-wider text-slate-300 bg-white/5 px-2 py-1 rounded border border-white/10">
+                    {row.number}
+                </span>
+            )
+        },
+        {
+            name: "Upload Date",
+            selector: row => row.date,
+            sortable: true,
+            cell: row => <span className="text-xs text-slate-400">{row.date}</span>
+        },
+        {
+            name: "Status",
+            selector: row => row.status,
+            cell: row => (
+                <span className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${getStatusBadge(row.status)}`}>
+                    <span className="relative flex h-1.5 w-1.5">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-current opacity-75" />
+                        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-current" />
+                    </span>
+                    {row.status}
+                </span>
+            ),
+        },
+        {
+            name: "Action",
+            width: "150px",
+            cell: row => (
+                <div className="flex items-center gap-2">
+                    <button title="View Document" className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-blue-400 transition-all hover:border-blue-500/50 hover:bg-blue-500/10 hover:text-blue-300">
+                        <Eye size={15} />
+                    </button>
+
+                    {row.status === "Rejected" && (
+                        <button className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-teal-400 transition-all hover:border-teal-500/50 hover:bg-teal-500/10 hover:text-teal-300">
+                            <RefreshCw size={12} /> Re-upload
+                        </button>
+                    )}
+                </div>
+            ),
+        },
     ];
 
+    // Dynamic Counters
+    const totalDocs = documents.length;
+    const verifiedDocs = documents.filter(d => d.status === "Verified").length;
+    const pendingDocs = documents.filter(d => d.status === "Pending").length;
+    const rejectedDocs = documents.filter(d => d.status === "Rejected").length;
+
     return (
-        <div className="space-y-2 p-1">
+        <div className="relative min-h-full bg-[#070a13] p-4 sm:p-6 lg:p-8 overflow-hidden">
 
-            <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Documents Verification</h1>
-                    <p className="mt-1 text-sm text-gray-500">Upload and manage your transport documents.</p>
-                </div>
+            {/* Background Ambient Glow */}
+            <div className="pointer-events-none absolute top-0 right-0 w-96 h-96 bg-teal-500/5 blur-[120px] rounded-full" />
 
-                <button className="flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
-                    <Upload size={17} /> Upload Document
-                </button>
-            </div>
+            <div className="relative z-10">
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-white px-4 py-3">
+                {/* Header */}
+                <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
                     <div>
-                        <p className="text-xs text-gray-500">Total Documents</p>
-                        <h2 className="mt-1 text-xl font-bold text-gray-900">04</h2>
+                        <h1 className="text-2xl font-extrabold tracking-tight text-white flex items-center gap-2">
+                            <ShieldCheck size={24} className="text-teal-400" />
+                            Documents Verification
+                        </h1>
+                        <p className="mt-1 text-sm text-slate-400">Upload and manage your transport documents.</p>
                     </div>
-                    <FileText size={20} className="text-blue-600" />
+
+                    <button className="group flex items-center gap-2 rounded-xl bg-teal-500 px-5 py-2.5 text-sm font-bold text-[#070a13] shadow-[0_0_20px_rgba(20,184,166,0.3)] transition-all hover:bg-teal-400 hover:shadow-[0_0_30px_rgba(20,184,166,0.5)]">
+                        <Upload size={18} className="transition-transform group-hover:-translate-y-0.5" />
+                        Upload Document
+                    </button>
                 </div>
 
-                <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-white px-4 py-3">
-                    <div>
-                        <p className="text-xs text-gray-500">Verified</p>
-                        <h2 className="mt-1 text-xl font-bold text-gray-900">02</h2>
+                {/* Stat Cards */}
+                <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    {/* Total */}
+                    <div className="group relative overflow-hidden rounded-2xl border border-white/5 bg-[#0a0f1c]/80 p-5 shadow-2xl backdrop-blur-xl transition-all hover:border-slate-500/30">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Total Documents</p>
+                                <h2 className="mt-2 text-3xl font-extrabold text-white">{totalDocs}</h2>
+                            </div>
+                            <div className="rounded-xl border border-slate-500/20 bg-slate-500/10 p-3 text-slate-300">
+                                <FileText size={20} />
+                            </div>
+                        </div>
+                        <div className="pointer-events-none absolute -right-4 -top-4 h-20 w-20 rounded-full bg-slate-500/10 blur-2xl" />
                     </div>
-                    <CheckCircle size={20} className="text-green-600" />
-                </div>
 
-                <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-white px-4 py-3">
-                    <div>
-                        <p className="text-xs text-gray-500">Pending</p>
-                        <h2 className="mt-1 text-xl font-bold text-gray-900">01</h2>
+                    {/* Verified */}
+                    <div className="group relative overflow-hidden rounded-2xl border border-white/5 bg-[#0a0f1c]/80 p-5 shadow-2xl backdrop-blur-xl transition-all hover:border-emerald-500/30">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Verified</p>
+                                <h2 className="mt-2 text-3xl font-extrabold text-white">{verifiedDocs}</h2>
+                            </div>
+                            <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-emerald-400">
+                                <CheckCircle size={20} />
+                            </div>
+                        </div>
+                        <div className="pointer-events-none absolute -right-4 -top-4 h-20 w-20 rounded-full bg-emerald-500/10 blur-2xl" />
                     </div>
-                    <Clock size={20} className="text-amber-600" />
-                </div>
 
-                <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-white px-4 py-3">
-                    <div>
-                        <p className="text-xs text-gray-500">Rejected</p>
-                        <h2 className="mt-1 text-xl font-bold text-gray-900">01</h2>
+                    {/* Pending */}
+                    <div className="group relative overflow-hidden rounded-2xl border border-white/5 bg-[#0a0f1c]/80 p-5 shadow-2xl backdrop-blur-xl transition-all hover:border-amber-500/30">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Pending</p>
+                                <h2 className="mt-2 text-3xl font-extrabold text-white">{pendingDocs}</h2>
+                            </div>
+                            <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-amber-400">
+                                <Clock size={20} />
+                            </div>
+                        </div>
+                        <div className="pointer-events-none absolute -right-4 -top-4 h-20 w-20 rounded-full bg-amber-500/10 blur-2xl" />
                     </div>
-                    <XCircle size={20} className="text-red-500" />
-                </div>
-            </div>
 
-            <div className="rounded-xl border border-gray-200 bg-white p-4">
-                <div className="flex items-start gap-3">
-                    <FileText size={20} className="mt-0.5 text-blue-600" />
+                    {/* Rejected */}
+                    <div className="group relative overflow-hidden rounded-2xl border border-white/5 bg-[#0a0f1c]/80 p-5 shadow-2xl backdrop-blur-xl transition-all hover:border-rose-500/30">
+                        <div className="flex items-center justify-between">
+                            <div>
+                                <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Rejected</p>
+                                <h2 className="mt-2 text-3xl font-extrabold text-white">{rejectedDocs}</h2>
+                            </div>
+                            <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-3 text-rose-400">
+                                <XCircle size={20} />
+                            </div>
+                        </div>
+                        <div className="pointer-events-none absolute -right-4 -top-4 h-20 w-20 rounded-full bg-rose-500/10 blur-2xl" />
+                    </div>
+                </div>
+
+                {/* Info Banner */}
+                <div className="mb-6 flex items-start gap-3 rounded-xl border border-teal-500/20 bg-teal-500/5 p-4 backdrop-blur-sm">
+                    <FileText size={18} className="mt-0.5 text-teal-400 shrink-0" />
                     <div>
-                        <h3 className="text-sm font-semibold text-gray-900">Document Verification Guidelines</h3>
-                        <p className="mt-1 text-sm text-gray-500">
-                            Upload clear, valid documents. Rejected documents must be uploaded again after correcting the issue.
+                        <h3 className="text-sm font-bold text-white">Document Verification Guidelines</h3>
+                        <p className="mt-1 text-xs text-slate-400 leading-relaxed">
+                            Upload clear, valid documents. Rejected documents must be uploaded again after correcting the issue. Ensure all documents are up-to-date to avoid booking delays.
                         </p>
                     </div>
                 </div>
-            </div>
 
-            <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 p-4">
-                    <div>
-                        <h2 className="font-semibold text-gray-900">My Documents</h2>
-                        <p className="mt-1 text-xs text-gray-500">Check your document verification status.</p>
+                {/* Table Container */}
+                <div className="overflow-hidden rounded-2xl border border-white/5 bg-[#0a0f1c]/80 shadow-2xl backdrop-blur-xl">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/5 px-5 py-4 sm:px-6">
+                        <div>
+                            <h2 className="text-lg font-bold text-white flex items-center gap-2">
+                                My Documents
+                            </h2>
+                            <p className="mt-1 text-xs text-slate-400">Check your document verification status.</p>
+                        </div>
+
+                        <select className="appearance-none rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white outline-none transition-all focus:border-teal-500/50 focus:bg-white/10">
+                            <option className="bg-[#0a0f1c]">All Status</option>
+                            <option className="bg-[#0a0f1c]">Verified</option>
+                            <option className="bg-[#0a0f1c]">Pending</option>
+                            <option className="bg-[#0a0f1c]">Rejected</option>
+                        </select>
                     </div>
 
-                    <select className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 outline-none focus:border-blue-500">
-                        <option>All Status</option>
-                        <option>Verified</option>
-                        <option>Pending</option>
-                        <option>Rejected</option>
-                    </select>
-                </div>
-
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm">
-                        <thead className="bg-gray-50 text-xs uppercase text-gray-500">
-                            <tr>
-                                <th className="px-4 py-3">Document</th>
-                                <th className="px-4 py-3">Document Number</th>
-                                <th className="px-4 py-3">Upload Date</th>
-                                <th className="px-4 py-3">Status</th>
-                                <th className="px-4 py-3">Action</th>
-                            </tr>
-                        </thead>
-
-                        <tbody className="divide-y divide-gray-100">
-                            {documents.map((document) => (
-                                <tr key={document.id} className="hover:bg-gray-50">
-                                    <td className="whitespace-nowrap px-4 py-4">
-                                        <div className="flex items-center gap-3">
-                                            <div className="rounded-lg bg-blue-50 p-2 text-blue-600">
-                                                <FileText size={18} />
-                                            </div>
-                                            <span className="font-medium text-gray-800">{document.name}</span>
-                                        </div>
-                                    </td>
-
-                                    <td className="whitespace-nowrap px-4 py-4 text-gray-600">{document.number}</td>
-                                    <td className="whitespace-nowrap px-4 py-4 text-gray-600">{document.date}</td>
-
-                                    <td className="whitespace-nowrap px-4 py-4">
-                                        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${document.status === "Verified" ? "bg-green-100 text-green-700" :
-                                            document.status === "Pending" ? "bg-amber-100 text-amber-700" :
-                                                "bg-red-100 text-red-700"
-                                            }`}>
-                                            {document.status}
-                                        </span>
-                                    </td>
-
-                                    <td className="whitespace-nowrap px-4 py-4">
-                                        <div className="flex items-center gap-2">
-                                            <button title="View Document" className="rounded-md border border-gray-200 p-2 text-gray-600 hover:bg-gray-100">
-                                                <Eye size={16} />
-                                            </button>
-
-                                            {document.status === "Rejected" && (
-                                                <button className="rounded-md bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-600 hover:bg-blue-100">
-                                                    Re-upload
-                                                </button>
-                                            )}
-                                        </div>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                    <DataTable
+                        columns={columns}
+                        data={documents}
+                        customStyles={tableStyles}
+                        pagination
+                        responsive
+                        persistTableHead
+                        noDataComponent={
+                            <div className="py-16 text-center">
+                                <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-slate-800/50 border border-white/5 text-slate-500">
+                                    <FileText size={22} />
+                                </div>
+                                <p className="text-sm font-semibold text-slate-300">No documents found</p>
+                                <p className="text-xs text-slate-500 mt-1">Upload a document to get started.</p>
+                            </div>
+                        }
+                    />
                 </div>
             </div>
-
         </div>
     );
 };

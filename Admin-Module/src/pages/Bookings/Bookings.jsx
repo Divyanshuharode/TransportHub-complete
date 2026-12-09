@@ -1,171 +1,143 @@
-import DataTable from "react-data-table-component";
 
-const tableStyles = {
-    headRow: { style: { minHeight: "48px", backgroundColor: "#f8fafc", borderBottom: "1px solid #e2e8f0" } },
-    headCells: { style: { color: "#475569", fontSize: "12px", fontWeight: 600 } },
-    rows: { style: { minHeight: "58px", color: "#334155", fontSize: "13px" }, highlightOnHoverStyle: { backgroundColor: "#f8fafc" } },
-    pagination: { style: { borderTop: "1px solid #e2e8f0", color: "#64748b" } },
-};
+import { useEffect, useState } from "react";
+import { Route as RouteIcon, X } from "lucide-react";
+import BookingStats from "./BookingStats";
+import BookingTable from "./BookingTable";
+import { getBookingHistoryApi } from "../../services/booking.service";
 
-const bookings = [
-    { id: "BK-501", customer: "Aarav Sharma", transporter: "Mehta Logistics", pickup: "Delhi", drop: "Jaipur", vehicle: "Tata Ace", date: "Oct 20, 2026", status: "Confirmed" },
-    { id: "BK-502", customer: "Meera Patel", transporter: "SK Transport", pickup: "Jaipur", drop: "Agra", vehicle: "Eicher Pro 2049", date: "Oct 20, 2026", status: "Pending" },
-    { id: "BK-503", customer: "Kabir Verma", transporter: "Rao Roadways", pickup: "Mumbai", drop: "Pune", vehicle: "Ashok Leyland Dost", date: "Oct 19, 2026", status: "In Transit" },
-    { id: "BK-504", customer: "Anaya Singh", transporter: "NorthStar Cargo", pickup: "Chandigarh", drop: "Delhi", vehicle: "Mahindra Bolero", date: "Oct 18, 2026", status: "Completed" },
-    { id: "BK-505", customer: "Ishaan Gupta", transporter: "Mehta Logistics", pickup: "Delhi", drop: "Lucknow", vehicle: "BharatBenz 1217", date: "Oct 17, 2026", status: "Cancelled" },
-];
+function Booking() {
+    const [bookings, setBookings] = useState([]);
+    const [selectedBooking, setSelectedBooking] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
-function Bookings() {
-    const columns = [
-        {
-            name: "Booking ID",
-            selector: row => row.id,
-            sortable: true,
-        },
-        {
-            name: "Customer",
-            selector: row => row.customer,
-            sortable: true,
-        },
-        {
-            name: "Transporter",
-            selector: row => row.transporter,
-            sortable: true,
-        },
-        {
-            name: "Route",
-            selector: row => `${row.pickup} → ${row.drop}`,
-            sortable: true,
-        },
-        {
-            name: "Vehicle",
-            selector: row => row.vehicle,
-            sortable: true,
-        },
-        {
-            name: "Date",
-            selector: row => row.date,
-            sortable: true,
-        },
-        {
-            name: "Status",
-            selector: row => row.status,
-            cell: row => {
-                let statusColor = "bg-blue-50 text-blue-700";
+    const getBookings = async () => {
+        try {
+            setLoading(true);
+            setError("");
 
-                if (row.status === "Pending") statusColor = "bg-amber-50 text-amber-700";
-                if (row.status === "In Transit") statusColor = "bg-indigo-50 text-indigo-700";
-                if (row.status === "Completed") statusColor = "bg-emerald-50 text-emerald-700";
-                if (row.status === "Cancelled") statusColor = "bg-rose-50 text-rose-700";
+            const response = await getBookingHistoryApi();
+            const data = response.data?.data || response.data?.bookings || [];
 
-                return <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusColor}`}>{row.status}</span>;
-            },
-        },
-        {
-            name: "Action",
-            cell: () => (
-                <div className="flex gap-2">
-                    <button className="rounded-md bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-100">
-                        View
-                    </button>
-                    <button className="rounded-md bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-100">
-                        Cancel
-                    </button>
-                </div>
-            ),
-        },
-    ];
+            setBookings(Array.isArray(data) ? data : []);
+        } catch (error) {
+            console.log(error);
+            setError(error.response?.data?.message || "Failed to load bookings");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        getBookings();
+    }, []);
+
+    const handleView = (booking) => {
+        setSelectedBooking(booking);
+    };
 
     return (
-        <div className="min-h-full bg-slate-50 p-4 sm:p-6 lg:p-8">
-            <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-                <div>
-                    <p className="text-xs font-semibold uppercase tracking-[0.16em] text-blue-600">Operations</p>
-                    <h1 className="mt-1 text-3xl font-bold tracking-tight text-slate-900">Bookings</h1>
-                    <p className="mt-1 text-sm text-slate-500">Manage and track customer shipments.</p>
-                </div>
-                <button className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700">
-                    + Add booking
-                </button>
-            </div>
+        <div className="relative min-h-full bg-[#070a13] p-4 sm:p-6 lg:p-8 overflow-hidden">
+            <div className="pointer-events-none absolute top-0 right-0 w-96 h-96 bg-blue-500/5 blur-[120px] rounded-full" />
 
-            <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                <div className="rounded-xl border border-slate-200 bg-white p-5">
-                    <p className="text-sm font-medium text-slate-500">Total bookings</p>
-                    <h2 className="mt-2 text-3xl font-bold text-slate-900">5</h2>
-                </div>
-                <div className="rounded-xl border border-amber-200 bg-white p-5">
-                    <p className="text-sm font-medium text-slate-500">Pending</p>
-                    <h2 className="mt-2 text-3xl font-bold text-amber-600">1</h2>
-                </div>
-                <div className="rounded-xl border border-indigo-200 bg-white p-5">
-                    <p className="text-sm font-medium text-slate-500">In transit</p>
-                    <h2 className="mt-2 text-3xl font-bold text-indigo-700">1</h2>
-                </div>
-                <div className="rounded-xl border border-emerald-200 bg-white p-5">
-                    <p className="text-sm font-medium text-slate-500">Completed</p>
-                    <h2 className="mt-2 text-3xl font-bold text-emerald-700">1</h2>
-                </div>
-            </div>
-
-            <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
-                <div className="rounded-xl border border-slate-200 bg-white p-5">
-                    <h2 className="mb-4 text-base font-semibold text-slate-900">Booking status</h2>
-                    <div className="space-y-4 text-sm">
-                        <div className="flex justify-between">
-                            <span className="text-slate-600">Confirmed</span>
-                            <span className="font-semibold text-slate-900">1</span>
-                        </div>
-                        <div className="flex justify-between">
-                            <span className="text-slate-600">Pending</span>
-                            <span className="font-semibold text-slate-900">1</span>
-                        </div>
-                        <div className="flex justify-between">
-                            <span className="text-slate-600">In transit</span>
-                            <span className="font-semibold text-slate-900">1</span>
-                        </div>
-                        <div className="flex justify-between">
-                            <span className="text-slate-600">Cancelled</span>
-                            <span className="font-semibold text-slate-900">1</span>
-                        </div>
-                    </div>
-                </div>
-                <div className="rounded-xl border border-slate-200 bg-white p-5">
-                    <h2 className="mb-4 text-base font-semibold text-slate-900">Recent bookings</h2>
-                    <div className="space-y-3 text-sm">
-                        <p className="flex justify-between gap-3">
-                            <span className="text-slate-600">BK-501 · Delhi to Jaipur</span>
-                            <span className="font-medium text-blue-700">Confirmed</span>
+            <div className="relative z-10">
+                <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-teal-400 flex items-center gap-1.5">
+                            <RouteIcon size={12} /> Operations
                         </p>
-                        <p className="flex justify-between gap-3">
-                            <span className="text-slate-600">BK-502 · Jaipur to Agra</span>
-                            <span className="font-medium text-amber-700">Pending</span>
-                        </p>
-                        <p className="flex justify-between gap-3">
-                            <span className="text-slate-600">BK-503 · Mumbai to Pune</span>
-                            <span className="font-medium text-indigo-700">In transit</span>
+                        <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-white">
+                            Bookings
+                        </h1>
+                        <p className="mt-1 text-sm text-slate-400">
+                            Manage and track customer shipments.
                         </p>
                     </div>
                 </div>
+
+                <BookingStats bookings={bookings} />
+
+                {error ? (
+                    <div className="rounded-xl border border-rose-500/20 bg-rose-500/5 p-5 text-center text-sm text-rose-400">
+                        {error}
+                        <button onClick={getBookings} className="ml-3 underline">
+                            Retry
+                        </button>
+                    </div>
+                ) : loading ? (
+                    <div className="py-10 text-center text-sm text-slate-400">
+                        Loading bookings...
+                    </div>
+                ) : (
+                    <BookingTable bookings={bookings} onView={handleView} />
+                )}
             </div>
 
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <div className="border-b border-slate-100 px-5 py-4 sm:px-6">
-                    <h2 className="text-base font-semibold text-slate-900">Booking list</h2>
-                    <p className="mt-1 text-xs text-slate-500">5 bookings in the system</p>
+            {selectedBooking && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+                    onClick={() => setSelectedBooking(null)}
+                >
+                    <div
+                        className="w-full max-w-2xl rounded-2xl border border-white/10 bg-[#0d1424] shadow-2xl"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        <div className="flex items-center justify-between border-b border-white/10 p-5">
+                            <div>
+                                <h2 className="text-lg font-bold text-white">
+                                    Booking Details
+                                </h2>
+                                <p className="mt-1 text-xs text-teal-400">
+                                    {selectedBooking.booking_number}
+                                </p>
+                            </div>
+
+                            <button
+                                onClick={() => setSelectedBooking(null)}
+                                className="rounded-lg p-2 text-slate-400 hover:bg-white/10 hover:text-white"
+                            >
+                                <X size={20} />
+                            </button>
+                        </div>
+
+                        <div className="grid max-h-[65vh] grid-cols-1 gap-4 overflow-y-auto p-5 sm:grid-cols-2">
+                            {[
+                                ["Customer", selectedBooking.customer_name],
+                                ["Customer Mobile", selectedBooking.mobile_number],
+                                ["Transporter", selectedBooking.transporter_name],
+                                ["Transporter Mobile", selectedBooking.transporter_mobile],
+                                ["Pickup Location", selectedBooking.pickup_location],
+                                ["Drop Location", selectedBooking.drop_location],
+                                ["Vehicle Number", selectedBooking.vehicle_number],
+                                ["Vehicle Type", selectedBooking.vehicle_type],
+                                ["Driver Name", selectedBooking.driver_name],
+                                ["Driver Mobile", selectedBooking.driver_mobile],
+                                ["Total Amount", selectedBooking.total_amount != null ? `₹${selectedBooking.total_amount}` : "-"],
+                                ["Booking Date", selectedBooking.created_at ? new Date(selectedBooking.created_at).toLocaleDateString("en-IN") : "-"],
+                                ["Status", selectedBooking.status?.replaceAll("_", " ")]
+                            ].map(([label, value]) => (
+                                <div key={label} className="rounded-xl border border-white/5 bg-white/[0.03] p-4">
+                                    <p className="text-xs text-slate-500">{label}</p>
+                                    <p className="mt-2 break-words text-sm font-semibold text-white">
+                                        {value || "-"}
+                                    </p>
+                                </div>
+                            ))}
+                        </div>
+
+                        <div className="flex justify-end border-t border-white/10 p-5">
+                            <button
+                                onClick={() => setSelectedBooking(null)}
+                                className="rounded-lg bg-teal-500 px-5 py-2 text-sm font-semibold text-white hover:bg-teal-400"
+                            >
+                                Close
+                            </button>
+                        </div>
+                    </div>
                 </div>
-                <DataTable
-                    columns={columns}
-                    data={bookings}
-                    customStyles={tableStyles}
-                    pagination
-                    highlightOnHover
-                    responsive
-                    persistTableHead
-                />
-            </div>
+            )}
         </div>
     );
 }
 
-export default Bookings;
+export default Booking;

@@ -1,4 +1,6 @@
 import api from "./api";
 
-export const getTransporterCount = () => api.post("/allTrans");
-export const totalCustomersApi = () => api.post("/api/totalCustomers");
+
+export const getDashboardStatsApi = () => api.get("/dashboardStats");
+
+export const getRecentBookingsApi = () => api.get("/api/admin/recentBookings");

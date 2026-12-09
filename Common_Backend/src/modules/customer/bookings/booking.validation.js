@@ -1,0 +1,3 @@
+const Joi=require("joi");
+const validateBooking=(req,res,next)=>{const schema=Joi.object({pickup_location:Joi.string().trim().min(3).max(255).required(),drop_location:Joi.string().trim().min(3).max(255).required(),goods_type:Joi.string().trim().max(100).allow(""),quantity:Joi.number().positive().required(),truck_type:Joi.string().trim().max(50).allow(""),pickup_date:Joi.date().iso().allow(null),notes:Joi.string().trim().max(1000).allow("")});const {error,value}=schema.validate(req.body,{abortEarly:true,stripUnknown:true});if(error)return res.status(400).json({success:false,message:error.details[0].message});req.body=value;next();};
+module.exports={validateBooking};

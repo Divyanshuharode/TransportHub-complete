@@ -1,99 +1,121 @@
+import { Link } from "react-router-dom";
+import { ArrowRight, Truck, Activity, Zap, ShieldCheck, Box } from "lucide-react";
+import DashboardCards from "./DashboardCards";
+// import BookingChart from "./BookingChart";
+// import BookingStatus from "./BookingStatus";
 
-export default function Dashboard() {
+function Dashboard() {
     return (
-        <div className="min-h-screen bg-slate-50 sm:p-2">
+        <div className="relative min-h-full overflow-hidden bg-[#070a13] p-4 sm:p-6 lg:p-8">
 
-            <div className="mb-2">
-                <h1 className="text-2xl font-bold text-slate-900">Welcome </h1>
-                {/* <p className="mt-1 text-sm text-slate-500">Welcome back! Here is your transport business overview.</p> */}
+            {/* Background Ambient Glows */}
+            <div className="pointer-events-none absolute top-0 left-1/4 h-96 w-96 rounded-full bg-blue-500/10 blur-[120px]" />
+            <div className="pointer-events-none absolute bottom-0 right-1/4 h-96 w-96 rounded-full bg-teal-500/10 blur-[120px]" />
+
+            <div className="relative z-10">
+
+                {/* Welcome Banner */}
+                <div className="relative mb-6 flex flex-wrap items-center justify-between gap-4 overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-r from-[#0a0f1c] via-[#0d1425] to-[#0a0f1c] px-5 py-6 shadow-2xl sm:px-6">
+
+                    {/* Banner Top Accent Line */}
+                    <div className="absolute top-0 left-0 h-1 w-full bg-gradient-to-r from-teal-500 via-blue-500 to-transparent opacity-50" />
+
+                    <div className="relative z-10">
+                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-teal-400 flex items-center gap-1.5">
+                            <ShieldCheck size={12} /> TransportHub · Transport Partner
+                        </p>
+
+                        <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-white flex items-center gap-2 sm:text-3xl">
+                            Welcome back, Transporter
+                            <Zap size={20} className="text-teal-400 fill-teal-400/20" />
+                        </h1>
+
+                        <p className="mt-2 max-w-lg text-sm text-slate-400">
+                            Manage your vehicles, bookings, and transport requests from one central command.
+                        </p>
+                    </div>
+
+                    <div className="relative z-10 flex items-center gap-4">
+                        <div className="hidden h-12 w-12 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-teal-400 shadow-inner sm:flex">
+                            <Truck size={22} />
+                        </div>
+
+                        <Link
+                            to="/transporter/bookings"
+                            className="group flex items-center gap-2 rounded-xl bg-teal-500 px-5 py-2.5 text-sm font-bold text-[#070a13] shadow-[0_0_20px_rgba(20,184,166,0.4)] transition-all hover:bg-teal-400 hover:shadow-[0_0_30px_rgba(20,184,166,0.6)]"
+                        >
+                            View Bookings
+                            <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" />
+                        </Link>
+                    </div>
+                </div>
+
+                {/* Dashboard Cards */}
+                <div className="mb-6">
+                    <DashboardCards />
+                </div>
+
+                {/* Charts (Commented out as per original) */}
+                {/* <div className="mb-6 grid grid-cols-1 gap-5 xl:grid-cols-5">
+                    <div className="xl:col-span-3 rounded-2xl border border-white/5 bg-[#0a0f1c]/80 p-5 shadow-2xl backdrop-blur-xl">
+                        <BookingChart />
+                    </div>
+                    <div className="xl:col-span-2 rounded-2xl border border-white/5 bg-[#0a0f1c]/80 p-5 shadow-2xl backdrop-blur-xl">
+                        <BookingStatus />
+                    </div>
+                </div> */}
+
+                {/* Recent Bookings Table */}
+                <div className="overflow-hidden rounded-2xl border border-white/5 bg-[#0a0f1c]/80 shadow-2xl backdrop-blur-xl">
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/5 px-6 py-5">
+                        <div>
+                            <h2 className="text-lg font-bold text-white flex items-center gap-2">
+                                <Activity size={18} className="text-teal-400" />
+                                Recent Bookings
+                            </h2>
+                            <p className="mt-1 text-xs text-slate-400">Latest transport bookings</p>
+                        </div>
+
+                        <Link
+                            to="/transporter/bookings"
+                            className="group flex items-center gap-1 text-sm font-semibold text-teal-400 transition-colors hover:text-teal-300"
+                        >
+                            View all bookings
+                            <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
+                        </Link>
+                    </div>
+
+                    <div className="overflow-x-auto">
+                        <table className="w-full min-w-[680px] text-left text-sm">
+                            <thead className="bg-[#050810] text-[11px] uppercase tracking-widest text-slate-500">
+                                <tr>
+                                    {["Booking ID", "Customer", "Route", "Vehicle", "Date", "Status"].map((title) => (
+                                        <th key={title} className="px-6 py-4 font-bold border-b border-white/5">{title}</th>
+                                    ))}
+                                </tr>
+                            </thead>
+
+                            <tbody className="divide-y divide-white/5">
+                                <tr>
+                                    <td colSpan={6} className="px-5 py-16 text-center">
+                                        <div className="flex flex-col items-center gap-3">
+                                            <div className="grid h-14 w-14 place-items-center rounded-2xl bg-slate-800/50 border border-white/5 text-slate-500">
+                                                <Box size={26} />
+                                            </div>
+                                            <p className="text-sm font-semibold text-slate-300">No recent bookings</p>
+                                            <p className="text-xs text-slate-500">Booking data will appear here when the API is connected.</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
             </div>
-
-            <div className="mb-2 grid grid-cols-1 gap-3 sm:grid-cols-4 xl:grid-cols-4">
-                <div className="rounded-lg border border-slate-200 bg-white p-3">
-                    <p className="text-xs font-medium text-slate-500">Total Bookings</p>
-                    <h2 className="mt-1 text-2xl font-bold text-slate-900">120</h2>
-                </div>
-
-                <div className="rounded-lg border border-amber-200 bg-white p-3">
-                    <p className="text-xs font-medium text-slate-500">Pending Requests</p>
-                    <h2 className="mt-1 text-2xl font-bold text-amber-600">15</h2>
-                </div>
-
-                <div className="rounded-lg border border-blue-200 bg-white p-3">
-                    <p className="text-xs font-medium text-slate-500">Active Trips</p>
-                    <h2 className="mt-1 text-2xl font-bold text-blue-700">8</h2>
-                </div>
-
-                <div className="rounded-lg border border-emerald-200 bg-white p-3">
-                    <p className="text-xs font-medium text-slate-500">Completed Trips</p>
-                    <h2 className="mt-1 text-2xl font-bold text-emerald-700">97</h2>
-                </div>
-            </div>
-
-            <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-4 xl:grid-cols-4">
-                <div className="rounded-lg border border-emerald-200 bg-white p-3">
-                    <p className="text-xs font-medium text-slate-500">Total Earnings</p>
-                    <h2 className="mt-1 text-2xl font-bold text-emerald-700">₹1,85,000</h2>
-                </div>
-
-                <div className="rounded-lg border border-blue-200 bg-white p-3">
-                    <p className="text-xs font-medium text-slate-500">Available Vehicles</p>
-                    <h2 className="mt-1 text-2xl font-bold text-blue-700">12</h2>
-                </div>
-
-                <div className="rounded-lg border border-purple-200 bg-white p-3">
-                    <p className="text-xs font-medium text-slate-500">Total Drivers</p>
-                    <h2 className="mt-1 text-2xl font-bold text-purple-700">10</h2>
-                </div>
-            </div>
-
-            <div className="overflow-hidden rounded-lg border border-slate-200 bg-white ">
-                <div className="border-b border-slate-200 p-4">
-                    <h2 className="text-base font-semibold text-slate-900">Recent Bookings</h2>
-                    <p className="mt-1 text-xs text-slate-500">Overview of your latest transport bookings.</p>
-                </div>
-
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm">
-                        <thead className="bg-slate-50 text-xs text-slate-500">
-                            <tr>
-                                <th className="px-4 py-3 font-medium">Booking ID</th>
-                                <th className="px-4 py-3 font-medium">Customer</th>
-                                <th className="px-4 py-3 font-medium">Route</th>
-                                <th className="px-4 py-3 font-medium">Amount</th>
-                                <th className="px-4 py-3 font-medium">Status</th>
-                            </tr>
-                        </thead>
-
-                        <tbody className="divide-y divide-slate-100 text-slate-700">
-                            <tr>
-                                <td className="px-4 py-3 font-medium">#TH101</td>
-                                <td className="px-4 py-3">Rahul Sharma</td>
-                                <td className="px-4 py-3">Indore - Bhopal</td>
-                                <td className="px-4 py-3">₹8,500</td>
-                                <td className="px-4 py-3"><span className="rounded-full bg-blue-50 px-2 py-1 text-xs font-medium text-blue-700">In Transit</span></td>
-                            </tr>
-
-                            <tr>
-                                <td className="px-4 py-3 font-medium">#TH102</td>
-                                <td className="px-4 py-3">Amit Verma</td>
-                                <td className="px-4 py-3">Bhopal - Jabalpur</td>
-                                <td className="px-4 py-3">₹12,000</td>
-                                <td className="px-4 py-3"><span className="rounded-full bg-amber-50 px-2 py-1 text-xs font-medium text-amber-700">Pending</span></td>
-                            </tr>
-
-                            <tr>
-                                <td className="px-4 py-3 font-medium">#TH103</td>
-                                <td className="px-4 py-3">Suresh Patel</td>
-                                <td className="px-4 py-3">Indore - Ujjain</td>
-                                <td className="px-4 py-3">₹4,500</td>
-                                <td className="px-4 py-3"><span className="rounded-full bg-emerald-50 px-2 py-1 text-xs font-medium text-emerald-700">Delivered</span></td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
         </div>
     );
 }
+
+export default Dashboard;

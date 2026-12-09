@@ -1,101 +1,131 @@
-import { X, Truck, Hash, Weight, UserRound, CalendarDays, Clock, ShieldCheck } from "lucide-react";
+import { X, Truck, Hash, Weight, CalendarDays, Clock, ShieldCheck, ShieldAlert, CheckCircle2 } from "lucide-react";
 
 const VehicleDetailsModal = ({ vehicle, onClose }) => {
     if (!vehicle) return null;
 
-    return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-gray-950/60 p-4 backdrop-blur-sm">
-            <div className="w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-2xl">
+    const getStatusBadge = (status) => {
+        switch (status?.toUpperCase()) {
+            case "AVAILABLE": return "border-emerald-500/30 bg-emerald-500/10 text-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.15)]";
+            case "ON_TRIP": return "border-blue-500/30 bg-blue-500/10 text-blue-400 shadow-[0_0_10px_rgba(59,130,246,0.15)]";
+            case "MAINTENANCE": return "border-amber-500/30 bg-amber-500/10 text-amber-400 shadow-[0_0_10px_rgba(245,158,11,0.15)]";
+            default: return "border-slate-500/30 bg-slate-500/10 text-slate-400";
+        }
+    };
 
-                <div className="flex items-center justify-between bg-gradient-to-r from-blue-700 to-indigo-600 px-6 py-5 text-white">
+    const getApprovalBadge = (status) => {
+        switch (status?.toUpperCase()) {
+            case "APPROVED": return "border-emerald-500/30 bg-emerald-500/10 text-emerald-400 shadow-[0_0_10px_rgba(16,185,129,0.15)]";
+            case "REJECTED": return "border-rose-500/30 bg-rose-500/10 text-rose-400 shadow-[0_0_10px_rgba(239,68,68,0.15)]";
+            default: return "border-amber-500/30 bg-amber-500/10 text-amber-400 shadow-[0_0_10px_rgba(245,158,11,0.15)]";
+        }
+    };
+
+    return (
+        // 🔥 Added items-start and pt-10 to prevent top cut-off
+        <div className="fixed inset-0 z-50 flex items-start justify-center bg-[#050810]/80 p-4 pt-10 sm:pt-16 backdrop-blur-sm overflow-y-auto">
+
+            {/* 🔥 Added my-auto to center if content is small, and max-h to prevent bottom cut-off */}
+            <div className="relative flex flex-col w-full max-w-xl max-h-[85vh] my-auto overflow-hidden rounded-2xl border border-white/10 bg-[#0a0f1c] shadow-2xl">
+
+                {/* Top Accent Line - Fixed at top */}
+                <div className="absolute top-0 left-0 h-1 w-full bg-gradient-to-r from-teal-500 via-blue-500 to-transparent opacity-80 z-10" />
+
+                {/* HEADER - Fixed */}
+                <div className="flex items-center justify-between border-b border-white/5 px-6 py-5 shrink-0">
                     <div className="flex items-center gap-3">
-                        <div className="rounded-xl bg-white/20 p-3">
-                            <Truck size={25} />
-                        </div>
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/10 text-teal-400 border border-teal-500/20"><Truck size={20} /></div>
                         <div>
-                            <h2 className="text-lg font-bold">Vehicle Details</h2>
-                            <p className="mt-1 text-sm text-blue-100">Complete vehicle information</p>
+                            <h2 className="text-lg font-bold text-white tracking-tight">Vehicle Details</h2>
+                            <p className="text-xs text-slate-400 mt-0.5">Complete vehicle information</p>
                         </div>
                     </div>
-                    <button onClick={onClose} className="rounded-lg p-2 hover:bg-white/20">
-                        <X size={22} />
-                    </button>
+                    <button onClick={onClose} className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-white/5 hover:text-white"><X size={18} /></button>
                 </div>
 
-                <div className="p-6">
-                    <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-100 bg-blue-50 p-4">
-                        <div>
-                            <p className="text-xs font-medium text-gray-500">Vehicle Number</p>
-                            <h3 className="mt-1 text-lg font-bold uppercase text-gray-900">{vehicle.vehicle_number}</h3>
+                {/* BODY - Scrollable */}
+                <div className="p-6 overflow-y-auto custom-scrollbar">
+
+                    {/* Highlight Card */}
+                    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/5 bg-white/[0.02] p-4">
+                        <div className="min-w-0 flex-1">
+                            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-500 mb-1">Vehicle Number</p>
+                            <h3 className="font-mono text-xl font-bold uppercase tracking-wider text-teal-400 break-all">
+                                {vehicle.vehicle_number}
+                            </h3>
                         </div>
-                        <span className={`rounded-full px-3 py-1.5 text-xs font-semibold ${vehicle.status === "Available" ? "bg-green-100 text-green-700" : "bg-gray-200 text-gray-700"}`}>
-                            {vehicle.status}
+                        <span className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider shrink-0 ${getStatusBadge(vehicle.status)}`}>
+                            <span className="relative flex h-1.5 w-1.5">
+                                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-current opacity-75" />
+                                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-current" />
+                            </span>
+                            {vehicle.status?.replace("_", " ")}
                         </span>
                     </div>
 
+                    {/* Details Grid */}
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                        <div className="rounded-xl border border-gray-200 p-4">
-                            <div className="mb-2 flex items-center gap-2 text-blue-600">
-                                <Hash size={17} />
-                                <p className="text-xs font-medium text-gray-500">Vehicle ID</p>
+
+                        <div className="rounded-xl border border-white/5 bg-white/[0.02] p-4">
+                            <div className="mb-1.5 flex items-center gap-1.5 text-slate-500">
+                                <Hash size={12} />
+                                <p className="text-[10px] font-bold uppercase tracking-widest">Vehicle ID</p>
                             </div>
-                            <p className="font-semibold text-gray-900">{vehicle.vehicle_id}</p>
+                            <p className="font-mono text-[11px] leading-relaxed font-semibold text-slate-200 break-all">{vehicle.vehicle_id}</p>
                         </div>
 
-                        <div className="rounded-xl border border-gray-200 p-4">
-                            <div className="mb-2 flex items-center gap-2 text-blue-600">
-                                <Truck size={17} />
-                                <p className="text-xs font-medium text-gray-500">Vehicle Type</p>
+                        <div className="rounded-xl border border-white/5 bg-white/[0.02] p-4">
+                            <div className="mb-1.5 flex items-center gap-1.5 text-slate-500">
+                                <Truck size={12} />
+                                <p className="text-[10px] font-bold uppercase tracking-widest">Vehicle Type</p>
                             </div>
-                            <p className="font-semibold text-gray-900">{vehicle.vehicle_type}</p>
+                            <p className="text-sm font-semibold text-white">{vehicle.vehicle_type}</p>
                         </div>
 
-                        <div className="rounded-xl border border-gray-200 p-4">
-                            <div className="mb-2 flex items-center gap-2 text-blue-600">
-                                <Weight size={17} />
-                                <p className="text-xs font-medium text-gray-500">Capacity</p>
+                        <div className="rounded-xl border border-white/5 bg-white/[0.02] p-4">
+                            <div className="mb-1.5 flex items-center gap-1.5 text-slate-500">
+                                <Weight size={12} />
+                                <p className="text-[10px] font-bold uppercase tracking-widest">Capacity</p>
                             </div>
-                            <p className="font-semibold text-gray-900">{vehicle.capacity} Ton</p>
+                            <p className="text-sm font-semibold text-white">{vehicle.capacity} Ton</p>
                         </div>
 
-                        <div className="rounded-xl border border-gray-200 p-4">
-                            <div className="mb-2 flex items-center gap-2 text-blue-600">
-                                <UserRound size={17} />
-                                <p className="text-xs font-medium text-gray-500">Transporter ID</p>
+                        <div className="rounded-xl border border-white/5 bg-white/[0.02] p-4">
+                            <div className="mb-1.5 flex items-center gap-1.5 text-slate-500">
+                                <ShieldCheck size={12} />
+                                <p className="text-[10px] font-bold uppercase tracking-widest">Approval Status</p>
                             </div>
-                            <p className="font-semibold text-gray-900">{vehicle.transporter_id}</p>
+                            <span className={`inline-flex rounded-md border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${getApprovalBadge(vehicle.approval_status)}`}>
+                                {vehicle.approval_status || "PENDING"}
+                            </span>
                         </div>
 
-                        <div className="rounded-xl border border-gray-200 p-4 sm:col-span-2">
-                            <div className="mb-2 flex items-center gap-2 text-blue-600">
-                                <ShieldCheck size={17} />
-                                <p className="text-xs font-medium text-gray-500">Assigned Driver ID</p>
+                        <div className="rounded-xl border border-white/5 bg-white/[0.02] p-4 sm:col-span-2">
+                            <div className="mb-1.5 flex items-center gap-1.5 text-slate-500">
+                                <CalendarDays size={12} />
+                                <p className="text-[10px] font-bold uppercase tracking-widest">Created At</p>
                             </div>
-                            <p className="font-semibold text-gray-900">{vehicle.driver_id ?? "Not Assigned"}</p>
+                            <p className="text-xs font-medium text-slate-300">
+                                {vehicle.created_at ? new Date(vehicle.created_at).toLocaleString() : "N/A"}
+                            </p>
                         </div>
 
-                        <div className="rounded-xl border border-gray-200 p-4">
-                            <div className="mb-2 flex items-center gap-2 text-blue-600">
-                                <CalendarDays size={17} />
-                                <p className="text-xs font-medium text-gray-500">Created At</p>
+                        <div className="rounded-xl border border-white/5 bg-white/[0.02] p-4 sm:col-span-2">
+                            <div className="mb-1.5 flex items-center gap-1.5 text-slate-500">
+                                <Clock size={12} />
+                                <p className="text-[10px] font-bold uppercase tracking-widest">Last Updated</p>
                             </div>
-                            <p className="text-sm font-medium text-gray-800">{new Date(vehicle.created_at).toLocaleString()}</p>
-                        </div>
-
-                        <div className="rounded-xl border border-gray-200 p-4">
-                            <div className="mb-2 flex items-center gap-2 text-blue-600">
-                                <Clock size={17} />
-                                <p className="text-xs font-medium text-gray-500">Last Updated</p>
-                            </div>
-                            <p className="text-sm font-medium text-gray-800">{new Date(vehicle.updated_at).toLocaleString()}</p>
+                            <p className="text-xs font-medium text-slate-300">
+                                {vehicle.updated_at ? new Date(vehicle.updated_at).toLocaleString() : "N/A"}
+                            </p>
                         </div>
                     </div>
+                </div>
 
-                    <div className="mt-6 flex justify-end border-t border-gray-100 pt-4">
-                        <button onClick={onClose} className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700">
-                            Close
-                        </button>
-                    </div>
+                {/* FOOTER - Fixed */}
+                <div className="flex justify-end border-t border-white/5 p-5 shrink-0 bg-[#0a0f1c]">
+                    <button onClick={onClose} className="rounded-xl border border-white/10 bg-transparent px-6 py-2.5 text-sm font-semibold text-slate-300 transition-colors hover:bg-white/5 hover:text-white">
+                        Close
+                    </button>
                 </div>
             </div>
         </div>

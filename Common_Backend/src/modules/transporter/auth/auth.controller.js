@@ -39,6 +39,7 @@ const loginTransporter = async (req, res, next) => {
             const passwordMatches = await argon2.verify(data[0].password, password);
 
             if (!passwordMatches) {
+                console.log("pass not match");
                 return res.status(401).send({ success: false, message: "Invalid email or password", data: null, });
             }
             const { transporter_id, role, account_status } = data[0];
@@ -47,24 +48,19 @@ const loginTransporter = async (req, res, next) => {
                 return res.status(403).send({ success: false, message: "Your account is not active", data: null });
             }
 
-            const token = jwt.sign({ transporter_id, role, account_status }, process.env.JWT_SECRET, { expiresIn: "1m" });
+            const token = jwt.sign({ transporter_id, role, account_status }, process.env.JWT_SECRET, { expiresIn: "1d" });
 
             res.cookie("token", token, {
-                httpOnly: true, //frontend JavaScript cookie ko access nahi kar sakta.(XSS attack)
-                sameSite: "lax",  //Normal navigation mein limited cross-site cookie support
-                path: "/" //cookie website ke sabhi paths par available hog
+                httpOnly: true,
+                secure: false,
+                sameSite: "lax",
+                path: "/",
+                maxAge: 24 * 60 * 60 * 1000
             });
-
             return res.status(200).send({
                 success: true, message: "Login successful",
-                data: {
-                    transporter_id,
-                    role,
-                    account_status,
-                    email: data[0].email
-                }
+                data: data
             });
-            // return res.send({ success: true, message: "Login successful", data: data[0], token: token });
         });
     } catch (err) {
         return next(err);

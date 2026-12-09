@@ -1,4 +1,4 @@
-const connection = require("../../../config/db");
+const connection = require("../../../config/db.config");
 
 const getUsersModel = (cbfn) => {
     const query = "SELECT * FROM users";

@@ -1,16 +1,40 @@
-# React + Vite
+# TransportHub Customer Module
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Customer-facing Next.js 16 application integrated with the customer APIs in the accompanying `Common_Backend` ZIP.
 
-Currently, two official plugins are available:
+## Requirements
+- Node.js 20.9 or newer
+- MySQL 8+ (or compatible MariaDB)
+- TransportHub backend running on port 5000
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Run the customer module
+1. Extract `Customer-module` beside the other project modules.
+2. Run `npm install` inside this folder.
+3. Copy `.env.example` to `.env.local`.
+4. Keep `NEXT_PUBLIC_API_URL=http://localhost:5000` for local backend.
+5. Run `npm run dev` and open `http://localhost:3000`.
 
-## React Compiler
+## Connected customer APIs
+- `POST /api/registerCustomer`
+- `POST /api/loginCustomer`
+- `POST /api/customer/logout`
+- `POST /api/customer/forgot-password`
+- `POST /api/customer/reset-password`
+- `POST /api/contact`
+- `POST /api/createBooking`
+- `GET/PUT /api/customer/profile`
+- `GET/POST /api/customer/addresses`
+- `PUT/DELETE /api/customer/addresses/:address_id`
+- `GET /api/customer/bookings`
+- `GET /api/customer/bookings/:booking_id`
+- `PATCH /api/customer/bookings/:booking_id/cancel`
+- `GET /api/customer/notifications`
+- `PATCH /api/customer/notifications/:notification_id/read`
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+All protected endpoints use the HTTP-only `customerToken` cookie. Browser requests include credentials. The backend CORS allowlist includes `http://localhost:3000`.
 
-## Expanding the ESLint configuration
+## Database
+Import your existing latest database dump first, then run `TransportHub_Customer_Only_Migration.sql` against `TransportHub_Complete`. **Back up the database before running the migration.** This migration only creates Customer-owned tables (`customer_profile`, `customer_address`, `customer_notifications`, `customer_password_resets`, `contact_messages`). It does not alter `customers`, `bookings`, booking history, Admin tables, or Transporter tables.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Backend configuration
+Copy `Common_Backend/.env.example` to `Common_Backend/.env` and set your local MySQL credentials, a long random `JWT_SECRET`, Cloudinary credentials, and Gmail App Password (`EMAIL_USER` / `EMAIL_PASS`) if you want registration and password-reset emails. Never commit `.env`.

@@ -48,7 +48,7 @@ function TransporterRoutes() {
 
                     <Route path='reports' element={<Reports />}></Route>
 
-                    <Route path='profile' element={<Profile />}></Route>
+                    <Route path="profile" element={<Profile />} />
 
                     <Route path='documentsVerify' element={<Document_verification />}></Route>
 

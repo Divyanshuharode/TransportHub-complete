@@ -1,4 +1,4 @@
-const connection = require("../../../config/db");
+const connection = require("../../../config/db.config");
 
 const getRoleAssignModel = (cbfn) => {
     const query = "SELECT * FROM role_assign";

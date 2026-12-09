@@ -1,17 +1,30 @@
-const { getTransporterCountModel, getBookingCountModel } = require("./dashboard.model");
 
-const getTrans = (req, res, next) => {
-    getTransporterCountModel((err, result) => {
+const { getDashboardStatsModel, getRecentBookingsModel } = require("./dashboard.model");
+
+const getDashboardStats = (req, res, next) => {
+    getDashboardStatsModel((err, result) => {
         if (err) return next(err);
-        res.send({ success: true, message: "Total transporters fetched successfully", data: result });
+
+        res.status(200).json({
+            success: true,
+            message: "Dashboard stats fetched successfully",
+            data: result[0]
+        });
     });
 };
 
-const totalBooking = (req, res, next) => {
-    getBookingCountModel((err, result) => {
-        if (err) return next(err);
-        res.send({ success: true, message: "Total Bookings fetched successfully", data: result });
-    });
+const getRecentBookings = async (req, res, next) => {
+    try {
+        const data = await getRecentBookingsModel();
+
+        return res.status(200).json({
+            success: true,
+            message: "Recent bookings fetched successfully",
+            data
+        });
+    } catch (error) {
+        next(error);
+    }
 };
 
-module.exports = { getTrans, totalBooking };
+module.exports = { getDashboardStats, getRecentBookings };

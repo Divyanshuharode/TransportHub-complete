@@ -1,47 +1,82 @@
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from "@headlessui/react";
+import { Truck, X, Hash, Weight, Car, Save } from "lucide-react";
 
-export default function VehicleAddModal({ open, setOpen, vehicle_number, setvehicle_number, vehicle_type, setvehicle_type, capacity, setcapacity, status, setstatus, driver_id, setdriver_id, addVehicle }) {
+export default function VehicleAddModal({
+    open,
+    setOpen,
+    vehicle_number,
+    setvehicle_number,
+    vehicle_type,
+    setvehicle_type,
+    capacity,
+    setcapacity,
+    addVehicle
+}) {
     return (
         <Dialog open={open} onClose={setOpen} className="relative z-50">
-            <DialogBackdrop className="fixed inset-0 bg-slate-950/50 backdrop-blur-sm" />
+            <DialogBackdrop className="fixed inset-0 bg-[#050810]/80 backdrop-blur-sm transition-opacity" />
+
             <div className="fixed inset-0 flex items-center justify-center overflow-y-auto p-4">
-                <DialogPanel className="w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
-                    <DialogTitle className="text-lg font-semibold text-slate-900">Add New Vehicle</DialogTitle>
+                <DialogPanel className="relative w-full max-w-lg overflow-hidden rounded-2xl border border-white/10 bg-[#0a0f1c] p-6 shadow-2xl">
 
-                    <div className="mt-5 space-y-4">
+                    <div className="absolute top-0 left-0 h-1 w-full bg-gradient-to-r from-teal-500 via-blue-500 to-transparent opacity-80" />
+
+                    <div className="flex items-center justify-between mb-6">
+                        <div className="flex items-center gap-3">
+                            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500/10 text-teal-400 border border-teal-500/20">
+                                <Truck size={20} />
+                            </div>
+                            <div>
+                                <DialogTitle className="text-lg font-bold text-white tracking-tight">
+                                    Add New Vehicle
+                                </DialogTitle>
+                                <p className="text-xs text-slate-400 mt-0.5">Register a new vehicle to your fleet.</p>
+                            </div>
+                        </div>
+                        <button onClick={() => setOpen(false)} className="rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-white/5 hover:text-white">
+                            <X size={18} />
+                        </button>
+                    </div>
+
+                    <div className="space-y-4">
                         <div>
-                            <label className="mb-1.5 block text-sm font-medium text-slate-700">Vehicle Number</label>
-                            <input type="text" placeholder="Enter vehicle number" value={vehicle_number || ""} onChange={(e) => setvehicle_number(e.target.value)} className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+                            <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-slate-400">
+                                Vehicle Number
+                            </label>
+                            <div className="relative group">
+                                <Hash size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 transition-colors group-focus-within:text-teal-400" />
+                                <input type="text" placeholder="Ex: MP09 AB 1234" value={vehicle_number} onChange={(e) => setvehicle_number(e.target.value)} className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 pl-10 pr-4 text-sm font-mono text-white outline-none transition-all placeholder:text-slate-600 focus:border-teal-500/50 focus:bg-white/10 focus:shadow-[0_0_15px_rgba(20,184,166,0.2)]" />
+                            </div>
                         </div>
 
                         <div>
-                            <label className="mb-1.5 block text-sm font-medium text-slate-700">Vehicle Type</label>
-                            <input type="text" placeholder="e.g. 8 tair" value={vehicle_type || ""} onChange={(e) => setvehicle_type(e.target.value)} className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+                            <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-slate-400">
+                                Vehicle Type
+                            </label>
+                            <div className="relative group">
+                                <Car size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 transition-colors group-focus-within:text-teal-400" />
+                                <input type="text" placeholder="Ex: 8 Tyre Truck" value={vehicle_type} onChange={(e) => setvehicle_type(e.target.value)} className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 pl-10 pr-4 text-sm text-white outline-none transition-all placeholder:text-slate-600 focus:border-teal-500/50 focus:bg-white/10 focus:shadow-[0_0_15px_rgba(20,184,166,0.2)]" />
+                            </div>
                         </div>
 
                         <div>
-                            <label className="mb-1.5 block text-sm font-medium text-slate-700">Capacity (Ton)</label>
-                            <input type="number" step="0.01" placeholder="Enter capacity" value={capacity || ""} onChange={(e) => setcapacity(e.target.value)} className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
-                        </div>
-
-                        <div>
-                            <label className="mb-1.5 block text-sm font-medium text-slate-700">Status</label>
-                            <select value={status} onChange={(e) => setstatus(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
-                                <option value="Available">Available</option>
-                                <option value="Busy">Busy</option>
-                                <option value="Inactive">Inactive</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label className="mb-1.5 block text-sm font-medium text-slate-700">Driver ID (Optional)</label>
-                            <input type="number" placeholder="Enter driver ID" value={driver_id || ""} onChange={(e) => setdriver_id(e.target.value)} className="w-full rounded-lg border border-slate-300 px-4 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+                            <label className="mb-1.5 block text-[11px] font-bold uppercase tracking-widest text-slate-400">
+                                Capacity (Ton)
+                            </label>
+                            <div className="relative group">
+                                <Weight size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 transition-colors group-focus-within:text-teal-400" />
+                                <input type="number" step="0.01" placeholder="Ex: 10.5" value={capacity} onChange={(e) => setcapacity(e.target.value)} className="w-full rounded-xl border border-white/10 bg-white/5 py-2.5 pl-10 pr-4 text-sm text-white outline-none transition-all placeholder:text-slate-600 focus:border-teal-500/50 focus:bg-white/10 focus:shadow-[0_0_15px_rgba(20,184,166,0.2)]" />
+                            </div>
                         </div>
                     </div>
 
-                    <div className="mt-6 flex justify-end gap-3">
-                        <button onClick={() => setOpen(false)} className="rounded-lg bg-red-500 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-600">Cancel</button>
-                        <button onClick={addVehicle} className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700">Save</button>
+                    <div className="mt-8 flex justify-end gap-3">
+                        <button onClick={() => setOpen(false)} className="rounded-xl border border-white/10 bg-transparent px-5 py-2.5 text-sm font-semibold text-slate-300 transition-colors hover:bg-white/5 hover:text-white">
+                            Cancel
+                        </button>
+                        <button onClick={addVehicle} className="group flex items-center gap-2 rounded-xl bg-teal-500 px-5 py-2.5 text-sm font-bold text-[#070a13] shadow-[0_0_15px_rgba(20,184,166,0.3)] transition-all hover:bg-teal-400 hover:shadow-[0_0_25px_rgba(20,184,166,0.5)]">
+                            <Save size={16} className="transition-transform group-hover:scale-110" /> Save Vehicle
+                        </button>
                     </div>
                 </DialogPanel>
             </div>

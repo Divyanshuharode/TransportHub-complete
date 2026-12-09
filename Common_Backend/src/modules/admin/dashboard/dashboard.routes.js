@@ -1,10 +1,11 @@
 const express = require("express");
-
 const dashboardRouter = express.Router();
 
-const { getTrans, totalBooking } = require("./dashboard.controller");
+const { getDashboardStats, getRecentBookings } = require("./dashboard.controller");
+const { adminAuthMiddleware } = require("../../../middleware/adminAuthMiddleware")
 
-dashboardRouter.post("/allTrans", getTrans);
-dashboardRouter.post("/allBookings", totalBooking);
+dashboardRouter.get("/dashboardStats", getDashboardStats);
+
+dashboardRouter.get("/api/admin/recentBookings", adminAuthMiddleware, getRecentBookings);
 
 module.exports = dashboardRouter;

@@ -1,116 +1,144 @@
-import { Truck, Clock, CheckCircle, XCircle, Eye } from "lucide-react";
+
+import { useState, useEffect } from "react";
+import Swal from "sweetalert2";
+import { Truck } from "lucide-react";
+import BookingStats from "./BookingStats";
+import BookingTable from "./BookingTable";
+import BookingDetailsModal from "./BookingDetailsModal";
+import {
+    getMyBookingsApi,
+    updateBookingStatusApi
+} from "../../services/booking.service";
+
+const showToast = (icon, title) => {
+    Swal.fire({
+        toast: true,
+        position: "top-end",
+        icon,
+        title,
+        showConfirmButton: false,
+        timer: 3000,
+        background: "#0a0f1c",
+        color: "#fff"
+    });
+};
 
 const Bookings = () => {
-    const bookings = [
-        { id: "BK-101", customer: "Rahul Sharma", pickup: "Indore", drop: "Bhopal", vehicle: "Tata Ace", date: "25 Oct 2026", amount: "₹2,500", status: "In Transit" },
-        { id: "BK-102", customer: "Amit Verma", pickup: "Bhopal", drop: "Jabalpur", vehicle: "Tata 407", date: "26 Oct 2026", amount: "₹5,000", status: "Confirmed" },
-        { id: "BK-103", customer: "Priya Singh", pickup: "Indore", drop: "Ujjain", vehicle: "Tata Ace", date: "22 Oct 2026", amount: "₹1,800", status: "Delivered" },
-        { id: "BK-104", customer: "Rohit Patel", pickup: "Dewas", drop: "Indore", vehicle: "Tata 407", date: "27 Oct 2026", amount: "₹2,000", status: "Cancelled" },
-    ];
+    const [bookings, setBookings] = useState([]);
+    const [loading, setLoading] = useState(false);
+    const [selectedBooking, setSelectedBooking] = useState(null);
+    const [updating, setUpdating] = useState(false);
+
+    const fetchBookings = async () => {
+        try {
+            setLoading(true);
+            const res = await getMyBookingsApi();
+            const data = res.data?.data || [];
+
+            setBookings(data);
+            return data;
+        } catch (error) {
+            console.log(error);
+            showToast("error", "Failed to load bookings");
+            return null;
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchBookings();
+    }, []);
+
+    const handleStatusUpdate = async (booking, status) => {
+        const statusText = status.replaceAll("_", " ");
+
+        const result = await Swal.fire({
+            title: "Update Booking Status?",
+            text: `Are you sure you want to change status to ${statusText}?`,
+            icon: "question",
+            showCancelButton: true,
+            confirmButtonText: "Yes, Update",
+            cancelButtonText: "Cancel",
+            background: "#0a0f1c",
+            color: "#fff",
+            confirmButtonColor: "#0d9488",
+            cancelButtonColor: "#475569"
+        });
+
+        if (!result.isConfirmed) return;
+
+        try {
+            setUpdating(true);
+
+            const res = await updateBookingStatusApi({
+                booking_id: booking.booking_id,
+                status
+            });
+
+            if (!res.data.success) {
+                showToast("error", res.data.message || "Status update failed");
+                return;
+            }
+
+            showToast("success", "Booking status updated successfully");
+
+            const updatedBookings = await fetchBookings();
+
+            if (updatedBookings) {
+                const updatedBooking = updatedBookings.find(
+                    item => item.booking_id === booking.booking_id
+                );
+
+                setSelectedBooking(updatedBooking || null);
+            }
+        } catch (error) {
+            console.log(error);
+            showToast(
+                "error",
+                error.response?.data?.message || "Failed to update booking status"
+            );
+        } finally {
+            setUpdating(false);
+        }
+    };
 
     return (
-        <div className="space-y-2 p-1">
+        <div className="relative min-h-full bg-[#070a13] p-4 sm:p-6 lg:p-8 overflow-hidden">
 
-            <div>
-                <h1 className="text-2xl font-bold text-gray-900">My Bookings</h1>
-                {/* <p className="mt-1 text-sm text-gray-500">Track and manage your transport bookings.</p> */}
+            <div className="pointer-events-none absolute top-0 right-0 w-96 h-96 bg-teal-500/5 blur-[120px] rounded-full" />
+
+            <div className="relative z-10 space-y-6">
+
+                <div>
+                    <h1 className="text-2xl font-extrabold tracking-tight text-white flex items-center gap-2">
+                        <Truck size={24} className="text-teal-400" />
+                        My Bookings
+                    </h1>
+                    <p className="mt-1 text-sm text-slate-400">
+                        Manage your accepted and ongoing bookings.
+                    </p>
+                </div>
+
+                <BookingStats bookings={bookings} />
+
+                <BookingTable
+                    bookings={bookings}
+                    loading={loading}
+                    onRefresh={fetchBookings}
+                    onView={setSelectedBooking}
+                />
+
             </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-white px-4 py-3">
-                    <div>
-                        <p className="text-xs text-gray-500">Total Bookings</p>
-                        <h2 className="mt-1 text-xl font-bold text-gray-900">04</h2>
-                    </div>
-                    <Truck size={20} className="text-blue-600" />
-                </div>
-
-                <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-white px-4 py-3">
-                    <div>
-                        <p className="text-xs text-gray-500">In Transit</p>
-                        <h2 className="mt-1 text-xl font-bold text-gray-900">01</h2>
-                    </div>
-                    <Clock size={20} className="text-amber-600" />
-                </div>
-
-                <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-white px-4 py-3">
-                    <div>
-                        <p className="text-xs text-gray-500">Delivered</p>
-                        <h2 className="mt-1 text-xl font-bold text-gray-900">01</h2>
-                    </div>
-                    <CheckCircle size={20} className="text-green-600" />
-                </div>
-
-                <div className="flex items-center justify-between rounded-lg border border-gray-200 bg-white px-4 py-3">
-                    <div>
-                        <p className="text-xs text-gray-500">Cancelled</p>
-                        <h2 className="mt-1 text-xl font-bold text-gray-900">01</h2>
-                    </div>
-                    <XCircle size={20} className="text-red-500" />
-                </div>
-            </div>
-
-            <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-200 p-4">
-                    <div>
-                        <h2 className="font-semibold text-gray-900">All Bookings</h2>
-                        <p className="mt-1 text-xs text-gray-500">View your booking details and trip status.</p>
-                    </div>
-
-                    <select className="rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700 outline-none focus:border-blue-500">
-                        <option>All Status</option>
-                        <option>Confirmed</option>
-                        <option>In Transit</option>
-                        <option>Delivered</option>
-                        <option>Cancelled</option>
-                    </select>
-                </div>
-
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm">
-                        <thead className="bg-gray-50 text-xs uppercase text-gray-500">
-                            <tr>
-                                <th className="px-4 py-3">Booking ID</th>
-                                <th className="px-4 py-3">Customer</th>
-                                <th className="px-4 py-3">Route</th>
-                                <th className="px-4 py-3">Vehicle</th>
-                                <th className="px-4 py-3">Trip Date</th>
-                                <th className="px-4 py-3">Amount</th>
-                                <th className="px-4 py-3">Status</th>
-                                <th className="px-4 py-3">Action</th>
-                            </tr>
-                        </thead>
-
-                        <tbody className="divide-y divide-gray-100">
-                            {bookings.map((booking) => (
-                                <tr key={booking.id} className="hover:bg-gray-50">
-                                    <td className="whitespace-nowrap px-4 py-4 font-semibold text-blue-600">{booking.id}</td>
-                                    <td className="whitespace-nowrap px-4 py-4 text-gray-800">{booking.customer}</td>
-                                    <td className="whitespace-nowrap px-4 py-4 text-gray-600">{booking.pickup} → {booking.drop}</td>
-                                    <td className="whitespace-nowrap px-4 py-4 text-gray-600">{booking.vehicle}</td>
-                                    <td className="whitespace-nowrap px-4 py-4 text-gray-600">{booking.date}</td>
-                                    <td className="whitespace-nowrap px-4 py-4 font-semibold text-gray-800">{booking.amount}</td>
-                                    <td className="whitespace-nowrap px-4 py-4">
-                                        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${booking.status === "In Transit" ? "bg-amber-100 text-amber-700" :
-                                            booking.status === "Confirmed" ? "bg-blue-100 text-blue-700" :
-                                                booking.status === "Delivered" ? "bg-green-100 text-green-700" :
-                                                    "bg-red-100 text-red-700"
-                                            }`}>
-                                            {booking.status}
-                                        </span>
-                                    </td>
-                                    <td className="px-4 py-4">
-                                        <button title="View Booking" className="rounded-md border border-gray-200 p-2 text-gray-600 hover:bg-gray-100">
-                                            <Eye size={16} />
-                                        </button>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
+            {selectedBooking && (
+                <BookingDetailsModal
+                    booking={selectedBooking}
+                    onClose={() => setSelectedBooking(null)}
+                    onUpdate={handleStatusUpdate}
+                    updating={updating}
+                />
+            )}
         </div>
     );
 };
