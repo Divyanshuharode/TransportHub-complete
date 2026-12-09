@@ -1,5 +1,6 @@
 -- Razorpay payment records for customer bookings
-ALTER TABLE bookings ADD COLUMN IF NOT EXISTS payment_status ENUM('UNPAID','PAID','FAILED','REFUNDED') NOT NULL DEFAULT 'UNPAID';
+-- Run once on the existing database before starting the backend.
+ALTER TABLE bookings ADD COLUMN payment_status ENUM('UNPAID','PAID','FAILED','REFUNDED') NOT NULL DEFAULT 'UNPAID';
 CREATE TABLE IF NOT EXISTS booking_payments (
  payment_id CHAR(36) PRIMARY KEY,
  booking_id CHAR(36) NOT NULL,
